@@ -518,6 +518,13 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
     }
 
     const tierW0 = terminalTierWidthPx(host);
+    // screenReaderMode mirrors every repaint of the TUI into an off-screen
+    // accessibility tree and live region. On tablets (coarse pointer) that
+    // makes typing lag and echo letters twice; keep it for mouse/desktop.
+    const coarsePointer =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(pointer: coarse)").matches;
     const term = new Terminal({
       allowProposedApi: true,
       cursorBlink: true,
@@ -542,7 +549,7 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
       // Browser-embedded chat runs the TUI in inline mode. Keep transcript
       // history in xterm.js so the browser wheel can scroll it directly.
       scrollback: 5000,
-      screenReaderMode: true, // AT textarea; composer a11y (#36784)
+      screenReaderMode: !coarsePointer, // AT textarea; composer a11y (#36784)
       theme: terminalTheme,
     });
     termRef.current = term;
